@@ -256,9 +256,27 @@
 %% LaTeX 2026-11 redefines \chapter with its heading templates (and a \secdef that intercepts it) when
 %% tagging is on, which would bypass \@makechapterhead. This class sets headings from the profile
 %% itself, so it restores the classic \chapter (without \secdef) on every kernel version.
-\renewcommand\chapter{\if@openright\cleardoublepage\else\clearpage\fi
-  \thispagestyle{plain}\global\@topnum\z@\@afterindentfalse
-  \@ifstar\@schapter{\@dblarg\@chapter}}
+\newcommand\thesis@classicchapter{%
+  \renewcommand\chapter{\if@openright\cleardoublepage\else\clearpage\fi
+    \thispagestyle{plain}\global\@topnum\z@\@afterindentfalse
+    \@ifstar\@schapter{\@dblarg\@chapter}}}
+\thesis@classicchapter
+%% Before LaTeX 2026-11 (a TeX Live that has not been updated since its 2026 release, for one) the
+%% tagging code redefines \chapter again once this class has loaded, and tags the head itself. The
+%% head below then opened a second Sect/H1 that nothing closed: the PDF built, with some forty tagpdf
+%% warnings a run ("The structure Sect can not be closed") and a wrong structure tree. On those
+%% kernels the classic \chapter is restored once more when the preamble ends, and two link targets
+%% are made the way that tagging code made them, so that every contents entry finds its structure:
+%% the target of an unnumbered chapter (\thesis@startarget, inside its Sect) and \phantomsection.
+\let\thesis@startarget\relax
+\IfFormatAtLeastTF{2026-11-01}{}{%
+  \ifLuaTeX\thesis@ifc{accessibility.tagged}{on}{%
+    \AddToHook{begindocument/before}{%
+      \thesis@classicchapter
+      \ifdefined\UseTaggingSocket\ifdefined\MakeLinkTarget
+        \def\thesis@startarget{\MakeLinkTarget[chapter]{}}%
+        \ifdefined\phantomsection\renewcommand\phantomsection{\MakeLinkTarget[section*]{}}\fi
+      \fi\fi}}{}\fi}
 
 %% Chapter headings are tagged through the kernel's heading sockets (LaTeX 2026-11 and later, tagging on):
 %% the classic \chapter restored above does not go through the heading templates, so the head opens and
@@ -278,7 +296,7 @@
 \def\@makeschapterhead#1{%
   \vspace*{\thesis@chaptertop}%
   {\parindent\z@ \thesis@chalign \thesis@hfont{chapter}\interlinepenalty\@M
-   \thesis@tagbegin{#1}%
+   \thesis@tagbegin{#1}\thesis@startarget
    \thesis@hcase{chapter}{#1}\thesis@tagend\par\nobreak\vskip 2\baselineskip}}
 
 \renewcommand\appendixname{\thesis@c{appendices.label}}
