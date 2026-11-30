@@ -176,11 +176,11 @@ visible to partials in the pinned Quarto version.
 | Degree abbreviation | `thesis.degree.abbreviation` ("Ph.D.") | `institution.degreeProgram` ("Ph.D. ...") | SHOULD | `\thesisdegreeabbr{}` |
 | Field / program | `thesis.degree.field` | `institution.degreeProgram` | SHOULD | `\thesisfield{}` |
 | Document type | `thesis.type`: `dissertation` \| `thesis` | **not in spec**: `dissertation` for doctoral, else `thesis` | MUST (default from degree) | `\thesisdocumenttype{}` |
-| Department | `thesis.department` | `institution.department` | SHOULD (the build does not stop without it; see R5a) | `\thesisdepartment{}` |
+| Department | `thesis.department` | `institution.department` | SHOULD (the build does not stop without it; see R5b) | `\thesisdepartment{}` |
 | Institution | `thesis.institution` | `institution.name` | MUST, unless the profile sets `institution.name` (then that is the default) | `\thesisinstitution{}` |
 | Graduate school | `thesis.graduate-school` | **not in spec**; profile default `institution.graduateSchool` | SHOULD | `\thesisgradschool{}` |
 | Advisor(s) | `thesis.advisors[]` = `{name, title, role, affiliation}` (`role: chair` or `co-chair`) | `advisors.chair.name` (title and role not in spec) | MUST | `\thesisaddadvisor{name}{title}{role}{affiliation}` per entry |
-| Committee | `thesis.committee[]` = `{name, title, role, affiliation}` (`role` optional, e.g. `member`, `external`) | `advisors.committee[]` | SHOULD (the advisor alone builds; see R5a) | `\thesisaddmember{name}{title}{role}{affiliation}` per entry |
+| Committee | `thesis.committee[]` = `{name, title, role, affiliation}` (`role` optional, e.g. `member`, `external`) | `advisors.committee[]` | SHOULD (the advisor alone builds; see R5b) | `\thesisaddmember{name}{title}{role}{affiliation}` per entry |
 | Previous degrees | `thesis.previous-degrees[]` | none | MAY | `\thesisaddprevious{}` |
 | IRB protocol | `thesis.irb-protocol` | none | MAY | `\thesisirb{}` |
 | Keywords | `thesis.keywords[]` (or Pandoc `keywords`) | none | SHOULD | PDF metadata and ProQuest form |
@@ -202,15 +202,18 @@ when unset it takes the stated default, and the build logs one `quarto.log.info`
 the key and the value used. **Reason:** authors never see the macro layer, and a valid
 document must not fail for a field the spec can fill.
 
-R5a (2026-11-29). The department, the committee members besides the advisor, a person's
+R5b (2026-11-29). The department, the committee members besides the advisor, a person's
 `title` and the degree's field MAY be absent: the hub's interview asks for none of them except
 the members' names, and a class that stopped without them made the hub print invented ones
 ("Your Department", "Committee Member One", "Professor"). Where a profile's wording has a slot
 for one of them, the slot is left out together with its joining words (", {title}",
 "{advisorTitle} ", " in {field}", ", {department}", a line holding only the slot), so the page
 prints what was given and nothing in its place. A profile whose guide requires one of them
-(CU Boulder: the department and the committee members' names on the title page, the department
-in the abstract header) still builds without it; the author has to add it before submitting.
+(CU Boulder's guide: the department and the committee members' names on the title page, and
+the department in the abstract) still builds without it; the author has to add it before
+submitting. In the CU profile the `{department}` slot is the second line of
+`titlePage.statement`; its `abstract.header` has the `{field}` and `{advisorTitle}` slots.
+The PDF's Subject (document information) leaves out an absent field the same way.
 `tools/negative_tests.sh chair` builds both profiles with an advisor alone.
 
 R5a. `thesis.institution` is MUST only in that the build needs a value: the profile's

@@ -90,6 +90,7 @@ chair() {
     txt=$(pdftotext -layout -l 3 "$pdf" -)   # the title, committee, copyright and abstract pages
     echo "$txt" | grep -q "Jordan Reader" || { echo "FAIL: $prof does not print the advisor"; status=1; }
     bad=$(echo "$txt" | grep -nE 'Sam Placeholder|Riley Sample|Department of Applied Studies|Applied Studies|Professor|, *,|Doctor of Philosophy in|Ph\.D\., *\)|directed by *$|Reader, *$|\{[a-zA-Z]+\}' || true)
+    if pdfinfo -meta "$pdf" 2>/dev/null | grep -qE ', *,'; then echo "FAIL: $prof: the PDF's metadata joins an absent value with commas"; status=1; fi
     if [ -n "$bad" ]; then echo "FAIL: $prof prints something in the place of what was not given:"; echo "$bad"; status=1
     else echo "ok: $prof builds with an advisor alone and prints nothing invented"; fi
   done

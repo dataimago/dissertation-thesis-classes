@@ -744,7 +744,12 @@
     \edef\thesis@hyopts{bookmarksnumbered=true,pdfusetitle,pdfdisplaydoctitle=true,bookmarksopen=\thesis@c{submission.bookmarksOpen}}%
     \expandafter\hypersetup\expandafter{\thesis@hyopts}%
     \thesis@setslots
-    \hypersetup{pdfsubject={\thesis@m{degree}, \thesis@m{field}, \thesisslot{institution}, \thesisslot{year}}}%
+    \edef\thesis@tmpa{\thesis@m{field}}% the Subject names the field only when one was given
+    \ifx\thesis@tmpa\@empty
+      \hypersetup{pdfsubject={\thesis@m{degree}, \thesisslot{institution}, \thesisslot{year}}}%
+    \else
+      \hypersetup{pdfsubject={\thesis@m{degree}, \thesis@m{field}, \thesisslot{institution}, \thesisslot{year}}}%
+    \fi
     \ifx\thesis@pdfkeywords\@empty\else\hypersetup{pdfkeywords={\thesis@pdfkeywords}}\fi
     \IfPackageLoadedTF{bookmark}{%
       \edef\thesis@bmopts{depth=\thesis@c{submission.bookmarkDepth},open=\thesis@c{submission.bookmarksOpen}}%
