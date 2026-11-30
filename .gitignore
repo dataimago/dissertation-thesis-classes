@@ -39,3 +39,4 @@ tests/dbg*.tex
 tests/smoke-cu.tex
 scratch-run.sh
 __pycache__/
+classes/dataimago-thesis/_chair-only/

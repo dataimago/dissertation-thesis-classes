@@ -176,11 +176,11 @@ visible to partials in the pinned Quarto version.
 | Degree abbreviation | `thesis.degree.abbreviation` ("Ph.D.") | `institution.degreeProgram` ("Ph.D. ...") | SHOULD | `\thesisdegreeabbr{}` |
 | Field / program | `thesis.degree.field` | `institution.degreeProgram` | SHOULD | `\thesisfield{}` |
 | Document type | `thesis.type`: `dissertation` \| `thesis` | **not in spec**: `dissertation` for doctoral, else `thesis` | MUST (default from degree) | `\thesisdocumenttype{}` |
-| Department | `thesis.department` | `institution.department` | MUST | `\thesisdepartment{}` |
+| Department | `thesis.department` | `institution.department` | SHOULD (the build does not stop without it; see R5b) | `\thesisdepartment{}` |
 | Institution | `thesis.institution` | `institution.name` | MUST, unless the profile sets `institution.name` (then that is the default) | `\thesisinstitution{}` |
 | Graduate school | `thesis.graduate-school` | **not in spec**; profile default `institution.graduateSchool` | SHOULD | `\thesisgradschool{}` |
 | Advisor(s) | `thesis.advisors[]` = `{name, title, role, affiliation}` (`role: chair` or `co-chair`) | `advisors.chair.name` (title and role not in spec) | MUST | `\thesisaddadvisor{name}{title}{role}{affiliation}` per entry |
-| Committee | `thesis.committee[]` = `{name, title, role, affiliation}` (`role` optional, e.g. `member`, `external`) | `advisors.committee[]` | MUST | `\thesisaddmember{name}{title}{role}{affiliation}` per entry |
+| Committee | `thesis.committee[]` = `{name, title, role, affiliation}` (`role` optional, e.g. `member`, `external`) | `advisors.committee[]` | SHOULD (the advisor alone builds; see R5b) | `\thesisaddmember{name}{title}{role}{affiliation}` per entry |
 | Previous degrees | `thesis.previous-degrees[]` | none | MAY | `\thesisaddprevious{}` |
 | IRB protocol | `thesis.irb-protocol` | none | MAY | `\thesisirb{}` |
 | Keywords | `thesis.keywords[]` (or Pandoc `keywords`) | none | SHOULD | PDF metadata and ProQuest form |
@@ -201,6 +201,20 @@ LaTeX macro: `abstract:` in `index.qmd` for the abstract (R6), and `_quarto.yml`
 when unset it takes the stated default, and the build logs one `quarto.log.info` line naming
 the key and the value used. **Reason:** authors never see the macro layer, and a valid
 document must not fail for a field the spec can fill.
+
+R5b (2026-11-29). The department, the committee members besides the advisor, a person's
+`title` and the degree's field MAY be absent: the hub's interview asks for none of them except
+the members' names, and a class that stopped without them made the hub print invented ones
+("Your Department", "Committee Member One", "Professor"). Where a profile's wording has a slot
+for one of them, the slot is left out together with its joining words (", {title}",
+"{advisorTitle} ", " in {field}", ", {department}", a line holding only the slot), so the page
+prints what was given and nothing in its place. A profile whose guide requires one of them
+(CU Boulder's guide: the department and the committee members' names on the title page, and
+the department in the abstract) still builds without it; the author has to add it before
+submitting. In the CU profile the `{department}` slot is the second line of
+`titlePage.statement`; its `abstract.header` has the `{field}` and `{advisorTitle}` slots.
+The PDF's Subject (document information) leaves out an absent field the same way.
+`tools/negative_tests.sh chair` builds both profiles with an advisor alone.
 
 R5a. `thesis.institution` is MUST only in that the build needs a value: the profile's
 `institution.name` (6.4) is its default, and `thesis.institution` overrides it. The class
@@ -648,7 +662,7 @@ sets `pdfdisplaydoctitle` and the bookmark options on the pinned TeX Live.
 | A5 | Math SHOULD carry a machine-readable form (MathML associated file or structure element). | Screen-reader math. |
 | A6 | PDF title (not file name) shown in the title bar: `DisplayDocTitle`. | PDF/UA requirement. |
 | A7 | The class MUST NOT break tagging with its own front-matter constructs (title page via ordinary paragraphs, not drawn-with-vspace hacks). | Structure tree integrity. |
-| A8 | Chapter headings MUST be tagged as `H1` (sections `H2`, ...). The LaTeX 2026-11-01 kernel redefines `\chapter` and `\secdef` under tagging, bypassing `\@makechapterhead`, so the class restores the classic `\chapter` and its chapter head calls the kernel's heading sockets (`sec/end`, `sec/begin`, `sec/title/init\|begin\|end`); it does not instantiate a heading template. **On a kernel without those sockets (before 2026-11-01) the calls are skipped and the chapter title is untagged there**; the build does not fail. T15 fails the build when chapter titles are missing from the tree or heading levels jump on a kernel that has the sockets. | Structure tree integrity; screen-reader navigation by heading. |
+| A8 | Chapter headings MUST be tagged as `H1` (sections `H2`, ...). The LaTeX 2026-11-01 kernel redefines `\chapter` and `\secdef` under tagging, bypassing `\@makechapterhead`, so the class restores the classic `\chapter` and its chapter head calls the kernel's heading sockets (`sec/end`, `sec/begin`, `sec/title/init\|begin\|end`); it does not instantiate a heading template. **Before 2026-11-01** a kernel without those sockets skips the calls and leaves the chapter title untagged; one that has them (TeX Live 2026 as released, LaTeX 2025-11) has tagging code that redefines `\chapter` again after the class loads, so the class restores its `\chapter` once more when the preamble ends and the head is tagged once, through the same sockets, with no second `Sect` (2026-11-29). The build does not fail on either. T15 fails the build when chapter titles are missing from the tree or heading levels jump on a kernel that has the sockets. | Structure tree integrity; screen-reader navigation by heading. |
 
 ### 5.2 Engine status (as found 2026-11-08)
 
