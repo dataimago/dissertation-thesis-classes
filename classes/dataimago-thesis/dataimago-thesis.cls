@@ -268,10 +268,13 @@
 %% kernels the classic \chapter is restored once more when the preamble ends, and two link targets
 %% are made the way that tagging code made them, so that every contents entry finds its structure:
 %% the target of an unnumbered chapter (\thesis@startarget, inside its Sect) and \phantomsection.
+%% (\MakeLinkTarget[chapter]{} names each target chapter*.<n>, one per call.) It runs from the hook
+%% registered under "links and metadata" below, after the class has loaded hyperref when nothing else did.
 \let\thesis@startarget\relax
+\let\thesis@oldkernel\relax
 \IfFormatAtLeastTF{2026-11-01}{}{%
   \ifLuaTeX\thesis@ifc{accessibility.tagged}{on}{%
-    \AddToHook{begindocument/before}{%
+    \def\thesis@oldkernel{%
       \thesis@classicchapter
       \ifdefined\UseTaggingSocket\ifdefined\MakeLinkTarget
         \def\thesis@startarget{\MakeLinkTarget[chapter]{}}%
@@ -728,6 +731,7 @@
 %% ------------------------------------------------------------------ links and metadata (R18)
 \AtEndPreamble{%
   \IfPackageLoadedTF{hyperref}{}{\RequirePackage{hyperref}}}
+\AddToHook{begindocument/before}{\thesis@oldkernel}% after hyperref: it redefines \phantomsection
 \AddToHook{begindocument/before}{%
   \IfPackageLoadedTF{hyperref}{%
     \thesis@ifc{submission.links}{boxes}{}{%
