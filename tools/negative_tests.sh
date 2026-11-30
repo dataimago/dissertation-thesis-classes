@@ -1,6 +1,6 @@
 #!/bin/sh
 # T16 (a broken math font must turn the PDF check red) and T17 (unsupported Quarto keys must warn).
-# usage: tools/negative_tests.sh [t16|t17|all]     needs quarto, a current TeX Live, python with tools/requirements.txt
+# usage: tools/negative_tests.sh [t16|t17|lot|chair|all]     needs quarto, a current TeX Live, python with tools/requirements.txt
 # MIT licensed. Exit status 1 when a negative test fails to fail.
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -70,5 +70,31 @@ lot() {
   echo "ok: no List of Tables, List of Figures still printed"
 }
 
-case "$WHICH" in t16) t16;; t17) t17;; lot) lot;; *) t17; t16; lot;; esac
+# A thesis with an advisor alone: no department, no further committee member, no title for the
+# advisor and no field for the degree. Both profiles must build it and print nothing in the
+# place of what was not given (no dangling comma or "in", no empty line of a statement).
+chair() {
+  echo "== chair alone: no department, members, titles or field"
+  D="$ROOT/classes/dataimago-thesis/_chair-only"
+  rm -rf "$D" && mkdir "$D" && (cd "$EX" && tar cf - --exclude=_build --exclude='*.log' --exclude='*.aux' --exclude='*.toc' --exclude='*.tex' .) | (cd "$D" && tar xf -)
+  sed -i.bak -e '/^  department:/d' -e '/^    field:/d' -e '/^  committee:/,/^  [a-z]/{/^  committee:/d;/^    - /d;}' \
+    -e 's/, title: Professor, role: chair/, role: chair/' "$D/_quarto.yml" && rm -f "$D/_quarto.yml.bak"
+  if grep -qE 'department:|Sam Placeholder|title: Professor|field:' "$D/_quarto.yml"; then
+    echo "FAIL: the test could not strip the example's _quarto.yml"; status=1; rm -rf "$D"; return
+  fi
+  for prof in house cu-boulder; do
+    (cd "$D" && TEXINPUTS="$ROOT/classes/dataimago-thesis//:$ROOT/profiles//:" THESIS_PROFILES_DIR="$ROOT/profiles" QUARTO_PROFILE=$prof \
+       quarto render --to pdf --output-dir "_build/$prof" > "_build-$prof.txt" 2>&1 || true)
+    pdf="$D/_build/$prof/thesis.pdf"
+    if [ ! -f "$pdf" ]; then echo "FAIL: $prof did not build with an advisor alone"; grep -m3 -A3 'dataimago-thesis Error\|^!' "$D/index.log" 2>/dev/null; status=1; continue; fi
+    txt=$(pdftotext -layout -l 3 "$pdf" -)   # the title, committee, copyright and abstract pages
+    echo "$txt" | grep -q "Jordan Reader" || { echo "FAIL: $prof does not print the advisor"; status=1; }
+    bad=$(echo "$txt" | grep -nE 'Sam Placeholder|Riley Sample|Department of Applied Studies|Applied Studies|Professor|, *,|Doctor of Philosophy in|Ph\.D\., *\)|directed by *$|Reader, *$|\{[a-zA-Z]+\}' || true)
+    if [ -n "$bad" ]; then echo "FAIL: $prof prints something in the place of what was not given:"; echo "$bad"; status=1
+    else echo "ok: $prof builds with an advisor alone and prints nothing invented"; fi
+  done
+  [ $status -eq 0 ] && rm -rf "$D"
+}
+
+case "$WHICH" in t16) t16;; t17) t17;; lot) lot;; chair) chair;; *) t17; t16; lot; chair;; esac
 exit $status

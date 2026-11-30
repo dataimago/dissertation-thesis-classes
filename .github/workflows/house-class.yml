@@ -161,7 +161,7 @@ jobs:
           retention-days: 7
 
   negative:
-    name: Negative tests (T16, T17)
+    name: Negative tests (T16, T17, chair alone)
     needs: [plan, profiles]
     if: needs.plan.outputs.profiles != '[]'
     runs-on: ubuntu-latest

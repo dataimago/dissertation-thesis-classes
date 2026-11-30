@@ -472,6 +472,35 @@
     \thesis@sdef{advisorName}{##1}\thesis@sdef{advisorTitle}{##2}\let\thesis@fadone\relax\fi}%
   \thesis@advisors\endgroup}
 
+%% A profile's wording with its slots filled, where a slot the author gave nothing for takes its
+%% joining words with it: ", {title}" after a name, "{advisorTitle} " before one, " in {field}",
+%% ", {department}", a line that held only the slot. The department, the committee members besides
+%% the advisor, a person's title and the degree's field may all be absent; the pages then print
+%% what was given and nothing in its place.
+\protected\def\thesis@nil{}
+\ExplSyntaxOn
+\cs_new_protected:Npn \thesis@fmt@clean:N #1
+  {
+    \tl_replace_all:Nnn #1 { ~in~\thesis@nil } { }
+    \tl_replace_all:Nnn #1 { ,~\thesis@nil } { }
+    \tl_replace_all:Nnn #1 { \\~\thesis@nil } { }
+    \tl_replace_all:Nnn #1 { \thesis@nil,~ } { }
+    \tl_replace_all:Nnn #1 { \thesis@nil~ } { }
+    \tl_replace_all:Nnn #1 { ~\thesis@nil } { }
+    \tl_replace_all:Nnn #1 { \thesis@nil } { }
+  }
+\let\thesis@fmtclean\thesis@fmt@clean:N
+\ExplSyntaxOff
+\newcommand\thesis@fmt[1]{% cfg key -> \thesis@fmtout
+  \begingroup
+  \let\\\relax % stays the token \\, so it is still \centering's line break where the wording is set
+  \def\thesisslot##1{\ifcsname thesis@s@##1\endcsname
+    \expandafter\ifx\csname thesis@s@##1\endcsname\@empty\noexpand\thesis@nil\else\csname thesis@s@##1\endcsname\fi
+    \else\noexpand\thesis@nil\fi}%
+  \protected@xdef\thesis@fmtout{\thesis@c{#1}}%
+  \endgroup
+  \thesis@fmtclean\thesis@fmtout}
+
 %% required-field checks (R5): errors name the author-facing key
 \newcommand\thesis@require[3]{% macro-name key file
   \edef\thesis@tmpa{\thesis@m{#1}}\ifx\thesis@tmpa\@empty
@@ -483,11 +512,9 @@
   \ifx\@author\thesis@kernelauthor\thesis@err{book.author is missing}{Set `author:` under `book:` in _quarto.yml.}\fi
   \ifx\@author\@empty\thesis@err{book.author is missing}{Set `author:` under `book:` in _quarto.yml.}\fi
   \thesis@require{degree}{thesis.degree.name}{_quarto.yml}%
-  \thesis@require{department}{thesis.department}{_quarto.yml}%
   \edef\thesis@tmpa{\thesis@m{institution}\thesis@c{institution.name}}%
   \ifx\thesis@tmpa\@empty\thesis@err{thesis.institution is missing}{Set `institution:` under `thesis:` in _quarto.yml.}\fi
   \ifx\thesis@advisors\@empty\thesis@err{thesis.advisors is missing}{Set at least one advisor under `thesis:` in _quarto.yml.}\fi
-  \ifx\thesis@members\@empty\thesis@err{thesis.committee is missing}{Set the committee under `thesis:` in _quarto.yml.}\fi
   \ifx\thesis@abstracttext\@empty\thesis@err{The abstract is missing}{Add an `abstract:` field to the front matter of index.qmd.}\fi}
 
 %% ------------------------------------------------------------------ the abstract environment
@@ -501,7 +528,8 @@
 \newenvironment{abstract}{\thesis@abstractbegin}{\thesis@abstractend}
 \def\thesis@abstractbegin{%
   \thesis@startpage{abstract}%
-  {\thesis@absalign\thesis@single\thesis@absweight\thesis@c{frontmatter.abstract.header}\par}%
+  \thesis@fmt{frontmatter.abstract.header}%
+  {\thesis@absalign\thesis@single\thesis@absweight\thesis@fmtout\par}%
   \vskip 1.5\baselineskip
   \ifx\thesis@abshead\@empty\else{\thesis@absalign\bfseries\thesis@abshead\par}\vskip \baselineskip\fi
   \thesis@spacingof{abstract}}
@@ -544,7 +572,8 @@
 \def\thesis@memberline#1#2#3#4{%
   \begingroup
   \thesis@ldef{name}{#1}\thesis@ldef{title}{#2}\thesis@ldef{role}{#3}\thesis@ldef{affiliation}{#4}%
-  \par\noindent{\thesis@c{frontmatter.committee.format}%
+  \thesis@fmt{frontmatter.committee.format}%
+  \par\noindent{\thesis@fmtout
   \edef\thesis@tmpa{\thesis@roletext{#3}}\ifx\thesis@tmpa\@empty\else, \thesis@roletext{#3}\fi}%
   \endgroup}
 \newcommand\thesis@committeelist{{\thesis@single\let\thesis@person\thesis@memberline
@@ -559,7 +588,7 @@
     \vskip .5\baselineskip{\large\thesis@m{subtitle}\par}\fi\fi\vskip 2\baselineskip}
 \def\thesis@tb@byline{{\thesis@c{frontmatter.titlePage.byline}\par}\vskip 1.5\baselineskip}
 \def\thesis@tb@previousDegrees{\thesis@ifon{frontmatter.titlePage.previousDegrees}{{\thesis@previous\par}\vskip 2\baselineskip}{}}
-\def\thesis@tb@statement{{\thesis@titlecasefor{\thesis@c{frontmatter.titlePage.statement}}\par}\vskip 2\baselineskip}
+\def\thesis@tb@statement{\thesis@fmt{frontmatter.titlePage.statement}{\thesis@titlecasefor{\thesis@fmtout}\par}\vskip 2\baselineskip}
 \def\thesis@tb@date{\thesis@ifc{frontmatter.titlePage.date}{none}{}{%
   \thesis@ifc{frontmatter.titlePage.date}{month-year}{\thesis@m{datemonthyear}}{\thesisslot{year}}\par\vskip 2\baselineskip}}
 \def\thesis@tb@committee{\vfill{\raggedleft\thesis@c{frontmatter.committee.heading}:\par\thesis@committeelist\par}}
@@ -585,11 +614,11 @@
     \thesis@startpage{copyright}\vspace*{\fill}{\centering\thesis@single\thesis@c{frontmatter.copyright.template}\par}\vspace*{.4\textheight}}{}}
 \newcommand\thesis@page@approval{%
   \thesis@ifon{frontmatter.approval.enabled}{%
-    \thesis@startpage{approval}{\thesis@single\centering\thesis@c{frontmatter.approval.statement}\par}\vskip 2\baselineskip
+    \thesis@startpage{approval}\thesis@fmt{frontmatter.approval.statement}{\thesis@single\centering\thesis@fmtout\par}\vskip 2\baselineskip
     \begingroup\thesis@single\let\thesis@person\thesis@signline\thesis@advisors\thesis@members\endgroup
     \thesis@ifon{frontmatter.approval.dateLine}{\vskip 2\baselineskip\noindent Date:\ \rule{2in}{.4pt}\par}{}%
     \thesis@ifon{frontmatter.approval.irbLine}{\edef\thesis@tmpa{\thesis@m{irb}}\ifx\thesis@tmpa\@empty\else\vskip\baselineskip\noindent IRB protocol: \thesis@m{irb}\par\fi}{}}{}}
-\def\thesis@signline#1#2#3#4{\vskip 2\baselineskip\noindent\rule{3in}{.4pt}\par\noindent#1, #2\edef\thesis@tmpa{\thesis@roletext{#3}}\ifx\thesis@tmpa\@empty\else\ (\thesis@roletext{#3})\fi\par}
+\def\thesis@signline#1#2#3#4{\vskip 2\baselineskip\noindent\rule{3in}{.4pt}\par\noindent#1\def\thesis@tmpa{#2}\ifx\thesis@tmpa\@empty\else, #2\fi\edef\thesis@tmpa{\thesis@roletext{#3}}\ifx\thesis@tmpa\@empty\else\ (\thesis@roletext{#3})\fi\par}
 \newcommand\thesis@page@committee{%
   \thesis@ifc{frontmatter.committee.placement}{separate-page}{%
     \thesis@startpage{committee}{\centering\bfseries\thesis@c{frontmatter.committee.heading}\par}\vskip\baselineskip
