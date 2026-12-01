@@ -132,11 +132,12 @@ offers `generated`. That is graceful (no crash, and it can never select the
 `legacy` CU class, which is neither `available` nor named by an institution), but
 it is a behaviour change for CU authors in those repos. The templates' own skills
 read `profiles` at `schemaVersion` 2 since 2026-11-09 (dissertation-app-template#23,
-dissertation-rpkg-template#14, `wi-20261108-house-class-templates`), and they carry the
-section "Moving an older repository to the house class". A repo generated before then
-keeps the version-1 reader until its skills are replaced; `docs/move-to-house-class.md`
-is the stand-alone guide that does that, with the author's agreement, and then follows that
-section. The skill text itself is owned by the templates, not this repository. A new reader
+dissertation-rpkg-template#14, `wi-20261108-house-class-templates`). A repo generated
+before then keeps the version-1 reader. Moving such a repo to the house class is not
+supported: the templates dropped the skill section that carried the move on 2026-11-26
+(dissertation-app-template#37), and `docs/move-to-house-class.md`, once the guide for it,
+was retired on 2026-12-01. Its author starts a new repository at the hub.
+The skill text itself is owned by the templates, not this repository. A new reader
 must check `schemaVersion` and read `profiles`, not `classes`, to find an institution.
 
 ## Privacy invariant

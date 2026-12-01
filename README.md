@@ -69,9 +69,10 @@ classes/<institution-id>/          a vendored or legacy per-institution class (c
   contract to use a shipped profile, adapt the house profile, or vendor a class within the author's own repo.
 - **Repositories set up before the house class (before 2026-11-09)** — still build with the
   framework's earlier default `thesis.cls` in the author's book folder (not this registry's
-  legacy `classes/cu-boulder/` class). [`docs/move-to-house-class.md`](docs/move-to-house-class.md) is a
-  stand-alone guide the author hands to their AI: it updates the repository's thesis skills and
-  moves the book to the house class, asking first at each step.
+  legacy `classes/cu-boulder/` class). Moving one to the house class is not supported: the
+  author starts a new repository at the hub.
+  [`docs/move-to-house-class.md`](docs/move-to-house-class.md), once a guide for the move,
+  was retired on 2026-12-01 and now says so.
 
 ## Privacy
 
