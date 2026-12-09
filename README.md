@@ -40,7 +40,7 @@ changing the contract.
 
 ```
 registry.json                     machine-readable index (schemaVersion 2): `classes` (the house class; the CU class as legacy) and `profiles` (house + one per institution)
-docs/discovery-contract.md        how an L3 build + the author's AI find/select/modify a class
+docs/discovery-contract.md        how the author's AI finds/selects/modifies a class for an L3 repo
 docs/house-class-spec.md           spec for the house class + institution profiles (built under classes/dataimago-thesis/)
 classes/dataimago-thesis/          the house class (LPPL 1.3c), its Quarto partials and filter, a synthetic example book
 profiles/                          one YAML profile per institution (MIT), their schema, compiled .cfg files, snapshots
