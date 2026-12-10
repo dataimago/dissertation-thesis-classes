@@ -40,7 +40,7 @@ changing the contract.
 
 ```
 registry.json                     machine-readable index (schemaVersion 2): `classes` (the house class; the CU class as legacy) and `profiles` (house + one per institution)
-docs/discovery-contract.md        how an L3 build + the author's AI find/select/modify a class
+docs/discovery-contract.md        how the author's AI finds/selects/modifies a class for an L3 repo
 docs/house-class-spec.md           spec for the house class + institution profiles (built under classes/dataimago-thesis/)
 classes/dataimago-thesis/          the house class (LPPL 1.3c), its Quarto partials and filter, a synthetic example book
 profiles/                          one YAML profile per institution (MIT), their schema, compiled .cfg files, snapshots
@@ -61,10 +61,9 @@ classes/<institution-id>/          a vendored or legacy per-institution class (c
   institution's own `.cls` (`vendored`), or a custom layout adapted from written
   guidelines starting at the house profile (`generated`). The hub reads a byte-identical copy; see `CLAUDE.md` for
   keeping it in step.
-- **Level-3 generated apps** — the per-user dissertation repo's PDF build
-  (`build-thesis.yml`, Quarto + LuaLaTeX, XeLaTeX as the fallback) pulls the selected class from here: for `shipped`, the house class bundle
+- **Level-3 generated apps** — for `shipped`, the author's AI takes the selected class from here and commits it in the per-user dissertation repo: the house class bundle
   (`classes/dataimago-thesis/`) and the institution's `.cfg` (`profiles/`), which
-  live in different directories.
+  live in different directories. The repo's PDF build (`build-thesis.yml`, Quarto + LuaLaTeX, XeLaTeX as the fallback) builds from those committed files and never reads this registry.
 - **The author's AI (the Level-3 author harness)** — consults the discovery
   contract to use a shipped profile, adapt the house profile, or vendor a class within the author's own repo.
 - **Repositories set up before the house class (before 2026-11-09)** — still build with the

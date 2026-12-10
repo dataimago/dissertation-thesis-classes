@@ -68,7 +68,9 @@ holds facts about the guide only, and its registry `notes` say it was seeded.
   this PR merges; re-run it then. Adding,
   renaming or changing the meaning of a mode also needs the interview's words for it in
   `dissertation.yaml`, or the hub's contract test fails.
-- Level-3 generated apps' `build-thesis.yml` fetches the selected class: for
-  `shipped`, the class bundle (`classes/dataimago-thesis/`) **and** the profile's
-  `.cfg` (`profiles/`).
+- Level-3 generated apps: for `shipped`, the author's AI (not the build) looks up
+  the institution in the public `registry.json`, fetches the class bundle
+  (`classes/dataimago-thesis/`) **and** the profile's `.cfg` (`profiles/`), and
+  commits them in the author's repository; `build-thesis.yml` builds from those
+  committed files and never reads this registry.
 - The Level-3 author harness uses `docs/discovery-contract.md` to use a shipped profile, adapt the house profile, or vendor a class.

@@ -1,8 +1,9 @@
 # Discovery Contract — how a class is found, used, or created
 
-This contract governs how the three consumers (the `dissertation-ai` onboarding
-interview, a Level-3 generated app's PDF build, and the Level-3 author harness)
-interact with this registry. It implements the **3-mode `thesis.cls` strategy** as the house class plus a
+This contract governs how the consumers (the `dissertation-ai` onboarding
+interview and the Level-3 author harness, the author's AI) interact with this
+registry. A Level-3 generated app's PDF build is not one of them: it builds
+from the files the author's AI committed and never reads this registry. It implements the **3-mode `thesis.cls` strategy** as the house class plus a
 profile per institution (`docs/house-class-spec.md`, F12).
 
 ## The registry is the source of truth
@@ -57,8 +58,10 @@ author ─────┤  with mode "shipped" in the registry?
    and fetch **both** halves, which live in different directories: the class
    bundle (the class's `path` and `companions`, under `classes/<class>/`) **and**
    the profile's `cfg` (under `profiles/`; fetch the `yaml` too so the author's
-   AI can read what the guide states). Build with the class's `engine`, selecting
-   the profile with the profile's `classOptions` (`profile=<id>`).
+   AI can read what the guide states), and commit them in the author's
+   repository. The repository's build uses those committed files with the
+   class's `engine`, selecting the profile with the profile's `classOptions`
+   (`profile=<id>`).
 3. The class's `example/` is the contract test: it must build to a PDF with the
    class and the profile unchanged.
 
