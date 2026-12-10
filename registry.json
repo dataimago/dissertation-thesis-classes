@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "description": "Registry of thesis/dissertation output-format classes and institution profiles for the dataimago dissertation vertical. Consumed by dissertation-ai onboarding (interview Q15), Level-3 generated-app PDF builds, and the Level-3 author harness. The unit is one house class plus a profile per institution. See docs/discovery-contract.md.",
+  "description": "Registry of thesis/dissertation output-format classes and institution profiles for the dataimago dissertation vertical. Consumed by dissertation-ai onboarding (the interview's thesis-class question) and by the Level-3 author harness: the author's AI reads this registry and commits the chosen class and profile in the author's repository, whose PDF build uses those committed files and never reads this registry. The unit is one house class plus a profile per institution. See docs/discovery-contract.md.",
   "modes": {
     "shipped": "A profile exists in this registry for the institution; use the house class with that profile as-is.",
     "vendored": "The author supplies their institution's own class; normalize it here and optionally contribute back.",

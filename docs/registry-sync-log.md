@@ -29,3 +29,4 @@ in this repository's history with the blob of the hub's copy at each hub merge.
 | 2026-11-09 | `9647e241ae8ddd1861c17c2fde006e728e200a75` | schemaVersion 2 for the house class and profiles (#6) | dataimago/dissertation-ai#272 |
 | 2026-11-10 | `81dfb7a7d65fba15d29caac630da613c980dbff7` | CU sources cited, house serif kept (#19) | dataimago/dissertation-ai#283 |
 | 2026-11-10 | `2b88eb5aba4a4083ea254a5e708cde954ab0af8c` | CU notes say which entries name their document (#21) | dataimago/dissertation-ai#285 |
+| 2026-12-10 | `c3fda1e4077070c32ca1d1dd00c47cf37ca4dbeb` | the description names the author's AI, not the PDF build, as the reader, and the thesis-class question (#30) | dataimago/dissertation-ai#414 |
